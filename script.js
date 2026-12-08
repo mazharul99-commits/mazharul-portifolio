@@ -110,27 +110,30 @@ backToTop.addEventListener("click", () => {
     });
 });
 
-// Contact Form - Opens Email Application
+// Contact Form - Send via EmailJS
 const contactForm = document.querySelector("#contact-form");
+const submitBtn = document.querySelector("#submit-btn");
 
-contactForm.addEventListener("submit", function(e) {
+contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
 
-    const name = document.querySelector("#name").value.trim();
-    const email = document.querySelector("#email").value.trim();
-    const subject = document.querySelector("#subject").value.trim();
-    const message = document.querySelector("#message").value.trim();
+    document.querySelector("#time").value = new Date().toLocaleString();
 
-    // Replace with your real email address
-    const receiverEmail = "yourmail@example.com";
+    const originalBtnText = submitBtn.innerHTML;
+    submitBtn.innerHTML = 'Sending... <i class="fas fa-spinner fa-spin"></i>';
+    submitBtn.disabled = true;
 
-    const emailSubject = encodeURIComponent(subject);
-    const emailBody = encodeURIComponent(
-        "Name: " + name +
-        "\nEmail: " + email +
-        "\n\nMessage:\n" + message
-    );
-
-    window.location.href =
-        `mailto:${receiverEmail}?subject=${emailSubject}&body=${emailBody}`;
+    emailjs.sendForm("service_upjefoh", "template_k4r57qc", this)
+        .then(() => {
+            alert("Message sent successfully!");
+            contactForm.reset();
+        })
+        .catch((error) => {
+            console.error("EmailJS Error:", error);
+            alert("Failed to send message. Please try again.");
+        })
+        .finally(() => {
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+        });
 });
